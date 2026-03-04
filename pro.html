@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Star Rating System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+
+        .rating-container {
+            margin-bottom: 30px;
+        }
+
+        .stars {
+            display: flex;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 35px;
+        }
+
+        .star {
+            color: #ccc;
+            transition: 0.2s;
+        }
+
+        .star.active {
+            color: gold;
+        }
+
+        .rating-text {
+            margin-top: 10px;
+            font-size: 18px;
+        }
+
+        button {
+            margin-top: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .stars {
+                font-size: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h2>Star Rating System</h2>
+
+<!-- Rating Component 1 -->
+<div class="rating-container">
+    <div class="stars" data-max="5"></div>
+    <div class="rating-text">0 out of 5</div>
+    <button class="reset-btn">Reset</button>
+</div>
+
+<!-- Rating Component 2 (Optional Multiple Support) -->
+<div class="rating-container">
+    <div class="stars" data-max="5"></div>
+    <div class="rating-text">0 out of 5</div>
+    <button class="reset-btn">Reset</button>
+</div>
+
+<script>
+(function () {
+
+    function createStars(container) {
+        const max = parseInt(container.getAttribute("data-max")) || 5;
+        container.innerHTML = "";
+
+        for (let i = 1; i <= max; i++) {
+            const star = document.createElement("span");
+            star.classList.add("star");
+            star.innerHTML = "★";
+            star.dataset.value = i;
+            container.appendChild(star);
+        }
+    }
+
+    function initRating(ratingBox) {
+        const starsContainer = ratingBox.querySelector(".stars");
+        const ratingText = ratingBox.querySelector(".rating-text");
+        const resetBtn = ratingBox.querySelector(".reset-btn");
+
+        if (!starsContainer) return; // Error handling
+
+        let selectedRating = 0;
+        const stars = starsContainer.querySelectorAll(".star");
+
+        stars.forEach(star => {
+
+            star.addEventListener("mouseover", function () {
+                highlightStars(star.dataset.value);
+            });
+
+            star.addEventListener("click", function () {
+                selectedRating = parseInt(star.dataset.value);
+                updateRating(selectedRating);
+            });
+        });
+
+        starsContainer.addEventListener("mouseleave", function () {
+            highlightStars(selectedRating);
+        });
+
+        resetBtn.addEventListener("click", function () {
+            selectedRating = 0;
+            updateRating(0);
+        });
+
+        function highlightStars(value) {
+            stars.forEach(star => {
+                star.classList.toggle("active", star.dataset.value <= value);
+            });
+        }
+
+        function updateRating(value) {
+            if (value < 0 || value > stars.length) return; // Input safety
+            highlightStars(value);
+            ratingText.textContent = value + " out of " + stars.length;
+        }
+    }
+
+    document.querySelectorAll(".stars").forEach(createStars);
+    document.querySelectorAll(".rating-container").forEach(initRating);
+
+})();
+</script>
+
+</body>
+</html>
